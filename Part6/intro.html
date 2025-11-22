@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Asynchronous JavaScript Explained</title>
+</head>
+<body>
+  <h1>Asynchronous JavaScript Examples</h1>
+  <p>Open the browser console to see outputs → Right-click → Inspect → Console</p>
+
+  <script>
+    /*
+    ================================================================
+    🧩 1. WHAT IS ASYNCHRONOUS JAVASCRIPT?
+    ================================================================
+    JavaScript normally executes code line-by-line (synchronously).
+    But when tasks take time (like fetching data or waiting for user input),
+    asynchronous JS allows other code to run without blocking.
+    */
+
+    console.log("=== 1. Basic Async Example ===");
+    console.log("Start");
+
+    setTimeout(() => {
+      console.log("This runs asynchronously after 2 seconds.");
+    }, 2000);
+
+    console.log("End");
+
+    /*
+    ================================================================
+    ⚙️ 2. SYNCHRONOUS VS ASYNCHRONOUS
+    ================================================================
+    Synchronous: Code executes line by line.
+    Asynchronous: Some code runs later, without blocking the rest.
+    */
+
+    console.log("\n=== 2. Synchronous vs Asynchronous ===");
+
+    // Synchronous example
+    console.log("Synchronous Start");
+    console.log("Synchronous Middle");
+    console.log("Synchronous End");
+
+    // Asynchronous example
+    console.log("Asynchronous Start");
+    setTimeout(() => console.log("Asynchronous Middle (after 1s)"), 1000);
+    console.log("Asynchronous End");
+
+    /*
+    ================================================================
+    🧠 3. WHY WE NEED ASYNC JS
+    ================================================================
+    Example: Fetching data from a server or doing long tasks
+    should not block UI or freeze the program.
+    */
+
+    console.log("\n=== 3. Need for Async JS ===");
+    console.log("Fetching data... (imagine a delay here)");
+    setTimeout(() => console.log("✅ Data fetched successfully!"), 1500);
+    console.log("Meanwhile, UI stays responsive.");
+
+    /*
+    ================================================================
+    🪄 4. CALLBACKS
+    ================================================================
+    A callback is a function passed as an argument to another function.
+    It executes after a task finishes.
+    */
+
+    console.log("\n=== 4. Callbacks ===");
+
+    function fetchData(callback) {
+      console.log("Fetching data...");
+      setTimeout(() => {
+        console.log("Data received!");
+        callback(); // Run after data is received
+      }, 1000);
+    }
+
+    function processData() {
+      console.log("Processing data...");
+    }
+
+    fetchData(processData);
+
+    /*
+    ================================================================
+    ⚠️ CALLBACK HELL
+    ================================================================
+    When multiple async tasks depend on each other,
+    nested callbacks make the code hard to read.
+    */
+
+    console.log("\n=== 5. Callback Hell Example ===");
+
+    setTimeout(() => {
+      console.log("Step 1: Prepare ingredients");
+      setTimeout(() => {
+        console.log("Step 2: Cook food");
+        setTimeout(() => {
+          console.log("Step 3: Serve food");
+        }, 1000);
+      }, 1000);
+    }, 1000);
+
+    /*
+    ================================================================
+    🪄 6. PROMISES
+    ================================================================
+    A Promise represents a future value (resolved or rejected).
+    States: Pending → Resolved → Rejected
+    */
+
+    console.log("\n=== 6. Promises ===");
+
+    let promise = new Promise((resolve, reject) => {
+      let success = true;
+
+      setTimeout(() => {
+        if (success) resolve("✅ Promise resolved: Data fetched successfully!");
+        else reject("❌ Promise rejected: Error fetching data.");
+      }, 1500);
+    });
+
+    promise
+      .then((msg) => console.log(msg))
+      .catch((err) => console.log(err))
+      .finally(() => console.log("Promise completed."));
+
+    /*
+    ================================================================
+    🔄 7. PROMISE CHAINING
+    ================================================================
+    Multiple async operations can be chained with .then()
+    */
+
+    console.log("\n=== 7. Promise Chaining Example ===");
+
+    function step1() {
+      return new Promise((res) => {
+        setTimeout(() => res("Step 1 complete"), 1000);
+      });
+    }
+
+    function step2() {
+      return new Promise((res) => {
+        setTimeout(() => res("Step 2 complete"), 1000);
+      });
+    }
+
+    step1()
+      .then((msg) => {
+        console.log(msg);
+        return step2();
+      })
+      .then((msg) => console.log(msg))
+      .then(() => console.log("✅ All steps complete!"));
+
+    /*
+    ================================================================
+    🪄 8. ASYNC / AWAIT
+    ================================================================
+    Modern way to handle promises.
+    'await' pauses inside async function until promise resolves.
+    */
+
+    console.log("\n=== 8. Async / Await Example ===");
+
+    async function getData() {
+      console.log("Fetching user data...");
+      let response = await fetch("https://jsonplaceholder.typicode.com/users/1");
+      let data = await response.json();
+      console.log("User name:", data.name);
+    }
+
+    getData();
+
+    /*
+    ================================================================
+    🧩 9. PROMISE.ALL()
+    ================================================================
+    Runs multiple promises in parallel and waits for all to finish.
+    */
+
+    console.log("\n=== 9. Promise.all() Example ===");
+
+    let p1 = fetch("https://jsonplaceholder.typicode.com/posts/1").then(res => res.json());
+    let p2 = fetch("https://jsonplaceholder.typicode.com/posts/2").then(res => res.json());
+
+    Promise.all([p1, p2])
+      .then(values => {
+        console.log("Both posts fetched:");
+        console.log("Post 1:", values[0].title);
+        console.log("Post 2:", values[1].title);
+      });
+
+    /*
+    ================================================================
+    ⚡ 10. EVENT LOOP & CALL STACK
+    ================================================================
+    JavaScript has a single thread.
+    Asynchronous tasks are handled via:
+      - Call Stack (main execution)
+      - Web APIs (browser handles async tasks)
+      - Callback Queue (stores callbacks)
+      - Event Loop (moves tasks from queue to stack)
+    */
+
+    console.log("\n=== 10. Event Loop Demo ===");
+
+    console.log("Start Event Loop demo");
+
+    setTimeout(() => console.log("setTimeout callback executed"), 0);
+
+    Promise.resolve().then(() => console.log("Promise callback executed"));
+
+    console.log("End Event Loop demo");
+
+    /*
+    ================================================================
+    ✅ SUMMARY:
+    ================================================================
+    1. JS is single-threaded, but async behavior prevents blocking.
+    2. Techniques: Callbacks → Promises → Async/Await.
+    3. Used for: API calls, animations, user events, timers.
+    4. Event Loop manages async execution order.
+    ================================================================
+    */
+
+  </script>
+</body>
+</html>
